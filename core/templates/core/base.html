@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Моё хозяйство{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'home' %}">Моё хозяйство</a>
+      {% if user.is_authenticated %}
+      <nav aria-label="Основная навигация">
+        <a href="{% url 'home' %}">Обзор</a>
+        <a href="{% url 'listing' 'animals' %}">Животноводство</a>
+        <a href="{% url 'listing' 'crops' %}">Растениеводство</a>
+        <a href="{% url 'listing' 'equipment' %}">Техника</a>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="light">Выйти</button></form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="container">{% block content %}{% endblock %}</main>
+  <footer class="container">Учебный проект · Первая часть</footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Обзор хозяйства</h1>
+<p>Выберите направление, чтобы посмотреть и изменить записи своего хозяйства.</p>
+<div class="grid">
+  {% for card in cards %}
+  <a class="card" href="{% url 'listing' card.key %}">
+    <h2>{{ card.title }}</h2>
+    <p>Записей: <strong>{{ card.count }}</strong></p>
+    <span>Открыть раздел →</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
