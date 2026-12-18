@@ -44,7 +44,7 @@
 | GET, POST | /api/members/ | Владелец | Список и назначение ролей |
 | GET, PUT, PATCH, DELETE | /api/members/<id>/ | Владелец | Управление назначением |
 
-POST /api/readings/ принимает sensor и value. GET поддерживает параметр sensor. Ответ дополнен sensor_name, unit, created и in_range. Показания доступны для добавления и просмотра. Каталог субсидий редактируется через Django Admin. Для назначения участника передайте username и role со значением manager или viewer. PATCH позволяет изменить role.
+POST /api/readings/ принимает sensor и value. GET поддерживает параметр sensor. Ответ дополнен sensor_name, unit, created и in_range. Показания доступны для добавления и просмотра. Каталог субсидий редактируется через Django Admin. Для назначения участника передайте username и role со значением manager или viewer. PUT и PATCH позволяют изменить role. При PUT username можно опустить или передать текущий логин. Замена пользователя через изменение назначения запрещена.
 
 ## Ошибки
 
