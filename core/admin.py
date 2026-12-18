@@ -1,9 +1,12 @@
 from django.contrib import admin
-from .models import Record
+from .models import Farm, Membership, Asset, FinanceEntry, Task, Sensor, Reading, Subsidy
 
 
-@admin.register(Record)
-class RecordAdmin(admin.ModelAdmin):
-    list_display = ("name", "section", "owner", "quantity", "unit")
-    list_filter = ("section",)
-    search_fields = ("name", "location", "owner__username")
+@admin.register(Asset)
+class AssetAdmin(admin.ModelAdmin):
+    list_display = ("name", "category", "farm", "quantity", "unit")
+    list_filter = ("category", "farm")
+    search_fields = ("name", "location")
+
+
+admin.site.register([Farm, Membership, FinanceEntry, Task, Sensor, Reading, Subsidy])
