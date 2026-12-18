@@ -96,4 +96,6 @@ class FarmApiTests(TestCase):
         self.assertEqual(response.status_code, 201)
         pk = response.json()["id"]
         self.assertEqual(self.client.patch(f"/api/members/{pk}/", {"role": "manager"}, format="json").status_code, 200)
+        self.assertEqual(self.client.put(f"/api/members/{pk}/", {"role": "viewer"}, format="json").status_code, 200)
+        self.assertEqual(self.client.put(f"/api/members/{pk}/", {"username": "other", "role": "viewer"}, format="json").status_code, 400)
         self.assertEqual(self.client.delete(f"/api/members/{pk}/").status_code, 204)

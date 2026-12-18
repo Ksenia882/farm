@@ -79,7 +79,16 @@ class MembershipSerializer(serializers.ModelSerializer):
         model = Membership
         fields = ["id", "username", "member_name", "role"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance is not None:
+            self.fields["username"].required = False
+
     def validate_username(self, value):
+        if self.instance is not None:
+            if value != self.instance.user.username:
+                raise serializers.ValidationError("Логин назначения нельзя изменить.")
+            return self.instance.user
         user = get_user_model().objects.filter(username=value, is_active=True).first()
         if not user:
             raise serializers.ValidationError("Активный пользователь не найден.")

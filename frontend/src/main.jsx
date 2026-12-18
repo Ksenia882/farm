@@ -32,6 +32,8 @@ const sensorFields = assets => [
 ];
 const roleFields = [field("username", "Логин существующего пользователя", "text", null, true),
   field("role", "Роль", "select", [["manager", "Управляющий"], ["viewer", "Наблюдатель"]], true)];
+const emptyData = () => ({assets: [], finance: [], tasks: [], sensors: [], readings: [],
+  subsidies: [], alerts: [], members: [], summary: {}});
 
 function Header({ user, alerts, onLogout }) {
   return <header><a className="brand" href="#/">Моё хозяйство</a>{user && <nav aria-label="Навигация">
@@ -99,7 +101,8 @@ function App() {
   const [user, setUser] = useState(null);
   const [boot, setBoot] = useState(true);
   const [route, setRoute] = useState(location.hash.replace(/^#\/?/, "") || "home");
-  const [data, setData] = useState({assets: [], finance: [], tasks: [], sensors: [], readings: [], subsidies: [], alerts: [], members: []});
+  const [data, setData] = useState(emptyData);
+  const [loadedFor, setLoadedFor] = useState(null);
   const [error, setError] = useState("");
   const [form, setForm] = useState(null);
   const [search, setSearch] = useState("");
@@ -127,6 +130,7 @@ function App() {
       if (!active) return;
       const keys = ["assets", "finance", "tasks", "sensors", "readings", "subsidies", "alerts", "members", "summary"];
       setData(Object.fromEntries(keys.map((key, i) => [key, results[i] || []])));
+      setLoadedFor(user.username);
       setError("");
     }).catch(e => { if (active) setError(e.message); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -134,7 +138,11 @@ function App() {
 
   function refresh() { setRevision(r => r + 1); }
   async function logout() {
-    try { await api("session/logout/", {method: "POST"}); setUser(null); setForm(null); location.hash = "/"; }
+    try {
+      await api("session/logout/", {method: "POST"});
+      setData(emptyData()); setLoadedFor(null); setUser(null); setForm(null);
+      setSearch(""); setError(""); location.hash = "/";
+    }
     catch (e) { setError(e.message); }
   }
   async function save(values) {
@@ -170,8 +178,14 @@ function App() {
   counts.finance = data.finance.length; counts.tasks = data.tasks.length;
   let content = null;
   if (boot) content = <p>Загрузка…</p>;
-  else if (!user) content = <Login onLogin={async () => { setUser(await api("me/")); location.hash = "/"; }}/>;
-  else if (form) content = <Form key={form.endpoint + (form.id || "new")} title={form.id ? "Изменить запись" : "Новая запись"}
+  else if (!user) content = <Login onLogin={async () => {
+    const nextUser = await api("me/");
+    setData(emptyData()); setLoadedFor(null); setUser(nextUser); location.hash = "/";
+  }}/>;
+  else if (loadedFor !== user.username) content = error
+    ? <button onClick={refresh}>Повторить загрузку</button>
+    : <p>Загрузка данных хозяйства…</p>;
+  else if (form) content = <Form key={form.endpoint + (form.id || "new")} title={(form.id ? "Изменить запись" : "Новая запись") + (form.category ? " · " + sections[form.category] : "")}
     fields={form.fields} initial={form.initial} onSave={save} onCancel={() => setForm(null)}/>;
   else if (route === "home") content = <>
     <h1>Обзор хозяйства</h1><p>Управление ресурсами и процессами предприятия</p>
